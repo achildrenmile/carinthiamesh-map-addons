@@ -120,3 +120,7 @@ instructions. Once the node advertises a matching name, the mark is gone.
 ## Contact
 
 Michael Linder, OE8YML. Wrongly marked node or a question about the rule: open an issue here.
+
+## Licence
+
+MIT, see [LICENSE](LICENSE).
