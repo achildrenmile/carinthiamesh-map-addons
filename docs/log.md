@@ -12,6 +12,7 @@ Changes to the add-on on map.carinthiamesh.com. Times in UTC.
 | 13:28 | Rule widened: every fixed node located in Carinthia whose name does not start with `AT-<plate code>`, decided by coordinates. The script now loads the node list once per page load. | v4 |
 | after 13:28 | Wording changed to "Nicht im Bezirksschema: bitte Namen anpassen". | v5 |
 | 15:05 | Colours follow CoreScope's theme: amber on dark, darker orange (`#b45309`) on light, because amber was hard to see in light mode. | v6 |
+| 15:11 | Warning sign ⚠ at the corner of marked markers, short badge "⚠ Name anpassen" in the nodes list (full text stays in popup, tooltip and panel), one line in the live view legend. | v7 |
 | | Files moved into this repo. v5 is the first version kept here; older versions exist only as copies on the server. | |
 
 Checked after each step on the live site: nodes list, map and live view in a fresh browser tab,

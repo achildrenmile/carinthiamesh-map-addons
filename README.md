@@ -20,10 +20,17 @@ A node is marked if
 Names with another country prefix (`SI-`, `IT-`, ...) are never marked. Upper and lower case
 does not matter, and neither does what follows the district code.
 
-Where the mark appears: badge "Nicht im Bezirksschema: bitte Namen anpassen" in the nodes
-list, in map popups and in the live view node panel; dashed amber outline on map and live
-markers; note in the live tooltip. The badge links to
-https://wiki.carinthiamesh.com/repeater-setup.
+Where the mark appears:
+
+- Nodes list: short badge "⚠ Name anpassen".
+- Map: dashed outline with a small ⚠ at the marker's corner; the popup carries the full badge
+  "⚠ Nicht im Bezirksschema: bitte Namen anpassen".
+- Live view: the same outline and ⚠ on the marker, the full text in the hover tooltip and in
+  the node panel, and one line in the legend ("Gestrichelt — Name nicht im Bezirksschema").
+
+Badges link to https://wiki.carinthiamesh.com/repeater-setup. Colours follow CoreScope's
+theme: amber on dark, darker orange on light. Orange and not red on purpose: the mark is a
+request, not a fault.
 
 Not covered: the node detail page under Nodes; markers hidden inside a cluster bubble until
 zoomed in.
@@ -54,7 +61,7 @@ CoreScope keeps working.
 - Other second fields to mark by name: edit `OFF`.
 - Another region: replace `POLY` (list of `[lon, lat]` points) and, outside Austria, `CODES`
   and the country prefix in `nameOk` and `foreign`.
-- Wording and link: `LABEL`, `TIP`, `URL`.
+- Wording and link: `LABEL`, `SHORT`, `LEGEND`, `TIP`, `URL`.
 
 After a change run `node --check custom/schema-badge.js` and `tools/check-rule.js`, then copy
 the file to the server.
@@ -95,7 +102,7 @@ node tools/check-rule.js https://map.carinthiamesh.com 18
 Prints the marked nodes and fails if the count differs from the expected one or the page no
 longer loads the script. It does not check that the marks are drawn: the script hooks into
 CoreScope's markup (`table.data-table`, Leaflet marker popups, tooltips with class
-`live-tooltip`, `#nodeDetailContent`), so after a CoreScope update also look at the nodes
+`live-tooltip`, `#nodeDetailContent`, `#roleLegendList`), so after a CoreScope update also look at the nodes
 list, the map and the live view once.
 
 ## Known limits
