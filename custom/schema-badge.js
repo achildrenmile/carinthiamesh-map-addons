@@ -53,9 +53,14 @@
   }
 
   var st = document.createElement('style');
-  st.textContent = '.cm-schema-badge,.leaflet-popup-content a.cm-schema-badge{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:10px;font-size:11px;font-weight:600;line-height:16px;color:#f5c542 !important;border:1px solid #f5c542;background:rgba(245,197,66,.12);white-space:nowrap;text-decoration:none}' +
+  /* amber on dark, darker orange on light; same theme switch as CoreScope */
+  st.textContent = ':root{--cm-off:#b45309;--cm-off-bg:rgba(180,83,9,.10)}' +
+    '[data-theme="dark"]{--cm-off:#f5c542;--cm-off-bg:rgba(245,197,66,.12)}' +
+    '@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--cm-off:#f5c542;--cm-off-bg:rgba(245,197,66,.12)}}' +
+    '.cm-schema-note{color:var(--cm-off)}' +
+    '.cm-schema-badge,.leaflet-popup-content a.cm-schema-badge{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:10px;font-size:11px;font-weight:600;line-height:16px;color:var(--cm-off) !important;border:1px solid var(--cm-off);background:var(--cm-off-bg);white-space:nowrap;text-decoration:none}' +
     '.leaflet-popup-content a.cm-schema-badge{margin:0 0 6px 0}' +
-    '.cm-off-schema{outline:2px dashed #f5c542;outline-offset:2px;border-radius:6px}' +
+    '.cm-off-schema{outline:2px dashed var(--cm-off);outline-offset:2px;border-radius:6px}' +
     '.live-node-marker.cm-off-schema{border-radius:50%}';
   document.head.appendChild(st);
 
@@ -92,7 +97,7 @@
 
   /* map and live view markers */
   var badge = '<a class="cm-schema-badge" href="' + URL + '" target="_blank" rel="noopener" title="' + TIP.replace(/</g, '&lt;').replace(/>/g, '&gt;') + '">' + LABEL + '</a><br>';
-  var note = ' <span style="color:#f5c542">\u00b7 ' + LABEL + '</span>';
+  var note = ' <span class="cm-schema-note">\u00b7 ' + LABEL + '</span>';
   function tag(m) { if (m.__cmOff && m._icon && m._icon.classList) m._icon.classList.add('cm-off-schema'); }
   function popupHead(c) {
     if (typeof c !== 'string' || c.indexOf('map-popup') < 0 || !/REPEATER|ROOM/i.test(c)) return null;
