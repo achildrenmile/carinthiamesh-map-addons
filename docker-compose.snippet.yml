@@ -1,0 +1,8 @@
+# Lines to add to the corescope service in the server's docker-compose.yml.
+# Everything else in that file stays as it is.
+services:
+  corescope:
+    entrypoint: ["/bin/sh", "/custom-start.sh"]
+    volumes:
+      - ./custom/schema-badge.js:/app/public/schema-badge.js:ro
+      - ./custom/start.sh:/custom-start.sh:ro
