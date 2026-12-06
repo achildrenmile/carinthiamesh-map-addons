@@ -1,8 +1,11 @@
 #!/bin/sh
 # CarinthiaMesh add-on loader, not part of CoreScope.
-# Adds one script tag to the image's own index.html, then starts CoreScope as usual.
+# Adds one script tag per mounted add-on to the image's own index.html, then starts
+# CoreScope as usual. An add-on whose file is not mounted is simply skipped.
 F=/app/public/index.html
-if [ -f /app/public/schema-badge.js ] && [ -f "$F" ] && ! grep -q 'schema-badge.js' "$F"; then
-  sed -i 's#</body>#<script src="schema-badge.js?v=__BUST__"></script></body>#' "$F" || true
-fi
+for A in schema-badge.js repeater-health.js; do
+  if [ -f "/app/public/$A" ] && [ -f "$F" ] && ! grep -q "$A" "$F"; then
+    sed -i "s#</body>#<script src=\"$A?v=__BUST__\"></script></body>#" "$F" || true
+  fi
+done
 exec /entrypoint.sh "$@"

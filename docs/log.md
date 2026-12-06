@@ -37,3 +37,12 @@ and `tools/check-rule.js` (18 nodes marked on 2026-12-05).
 - Run `tools/check-rule.js` automatically after CoreScope updates.
 - Cover the node detail page.
 - Refine the outline of Carinthia.
+
+## 2026-12-06: repeater health add-on and Caddy config (local test, not installed)
+- Michael asked for the map add-on and the Caddy configuration ("ja, mach das add-on und die caddy-konfig"), after deciding that the repeater health service runs on the target platform, not in our cluster.
+- `custom/repeater-health.js`: badge with voltage and MCU temperature in nodes list, map popup, live tooltip and live panel; amber/red ring for low/critical; legend line; grey after 48 h; link to the history page of the service.
+- `custom/Caddyfile`: CoreScope's default (`:80` → `localhost:3000`) plus `handle_path /health/*` → `repeater-health:8080`. Must be compared with the server's actual Caddyfile before use.
+- `custom/start.sh` now adds one script tag per mounted add-on; `docker-compose.snippet.yml` lists the lines per add-on and the `repeater-health` service.
+- Tested in a separate browser tab on the live map with the add-on injected and test values for four real repeater names (ok, low, critical, stale) answered by a stub instead of the service: list badges, map popup and ring, live ring, tooltip, panel and legend all shown. Nothing on the server was changed.
+- Found during the test: the name cell in the nodes list is `nowrap` with hidden overflow, so a badge beside the name is cut off on narrow screens. The health badge therefore goes on its own line. The naming-scheme badge has the same limit; not changed.
+

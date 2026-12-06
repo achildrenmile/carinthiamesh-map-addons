@@ -35,6 +35,31 @@ request, not a fault.
 Not covered: the node detail page under Nodes; markers hidden inside a cluster bubble until
 zoomed in.
 
+## Repeater health (built 2026-12-06, not installed yet)
+
+Shows battery voltage and MCU temperature of repeaters, collected by the
+[repeater check app](https://github.com/carinthiamesh/carinthiamesh-repeater-check)
+(contributors' companions ask the repeaters they hear directly). The values come from the
+repeater health service, which runs as a second container next to CoreScope and is reached
+under `/health/` on the map's own domain through CoreScope's Caddy (`custom/Caddyfile`).
+
+Where it appears:
+
+- Nodes list: badge "⚡ 3,92 V · 12 °C" on its own line under the name.
+- Map: the badge in the popup; a solid ring on the marker if the battery is low (amber) or
+  critical (red).
+- Live view: the same ring, the values in the hover tooltip, the badge in the node panel, and
+  one line in the legend ("Ring — Akku niedrig / kritisch").
+- The badge's tooltip has temperature, uptime, restart, age and the runtime estimate; a click
+  opens the repeater's history at `/health/status.html?node=<key>`.
+
+Levels (from the service): one-cell batteries low below 3.3 V, critical below 3.0 V; 12 V
+systems low below 12.0 V, critical below 11.5 V. Values older than 48 h are grey and give no
+ring. Two repeaters with the same name get no badge, because markers are matched by name.
+
+The ring uses `box-shadow` and the naming-scheme mark uses `outline`, so both can show on
+one marker.
+
 ## How it works
 
 CoreScope has no plug-in interface, so the add-on is a single browser script that is loaded
@@ -71,8 +96,10 @@ the file to the server.
 | File | Purpose |
 |---|---|
 | `custom/schema-badge.js` | The add-on. Served as `/schema-badge.js`. |
-| `custom/start.sh` | Container entrypoint wrapper: adds one script tag to the image's own `index.html`, then runs the normal entrypoint. |
-| `docker-compose.snippet.yml` | The three lines added to the server's compose file. |
+| `custom/repeater-health.js` | Repeater health display. Served as `/repeater-health.js`. |
+| `custom/Caddyfile` | CoreScope's Caddy plus the route `/health/` → repeater health service. |
+| `custom/start.sh` | Container entrypoint wrapper: adds one script tag per mounted add-on to the image's own `index.html`, then runs the normal entrypoint. |
+| `docker-compose.snippet.yml` | The lines added to the server's compose file, per add-on. |
 | `tools/check-rule.js` | Runs the rule against the public node list and checks that the page loads the script. |
 | `docs/log.md` | What was changed, when, and why. |
 
@@ -91,6 +118,24 @@ file, because it is mounted as a single file.
 
 Undo: restore the compose backup and run `docker compose up -d`.
 
+### Repeater health, additionally
+
+1. Check which Caddyfile the running container uses: `docker exec corescope cat /etc/caddy/Caddyfile`
+   (container name as in the compose file). Keep its site address in `custom/Caddyfile`: the image
+   default is `:80`; if the server has a domain block, use that address instead. Back up the
+   output.
+2. Clone the service next to the compose file:
+   `git clone https://github.com/carinthiamesh/carinthiamesh-repeater-check repeater-check`.
+3. Create the data folder for the service's SQLite file, owned by the container user (uid 1000):
+   `mkdir repeater-health-data && chown 1000:1000 repeater-health-data`. Include it in the backup.
+4. Add the repeater health lines from `docker-compose.snippet.yml` (the two volumes in
+   `corescope` and the `repeater-health` service), then `docker compose up -d --build`.
+5. Check: `https://map.carinthiamesh.com/health/` shows the app, `/health/api/health` answers
+   `{"ok":true}`, `/health/status.html` lists repeaters once there are reports.
+
+Undo for this part only: remove those lines, `docker compose up -d`. CoreScope's own Caddyfile
+from the image applies again as soon as the mount is gone.
+
 No secrets belong in this repo. The server's own configuration is not kept here.
 
 ## Checking after a change or a CoreScope update
@@ -104,6 +149,9 @@ longer loads the script. It does not check that the marks are drawn: the script 
 CoreScope's markup (`table.data-table`, Leaflet marker popups, tooltips with class
 `live-tooltip`, `#nodeDetailContent`, `#roleLegendList`), so after a CoreScope update also look at the nodes
 list, the map and the live view once.
+
+Repeater health: open `/health/api/summary`; for a repeater listed there, the nodes list,
+a map popup and the live tooltip must show its badge.
 
 ## Known limits
 

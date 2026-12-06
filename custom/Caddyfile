@@ -1,0 +1,22 @@
+# CarinthiaMesh: CoreScope's own Caddy, plus the repeater health service under /health/.
+# Mounted over /etc/caddy/Caddyfile in the corescope container (docker-compose.snippet.yml).
+#
+# BEFORE USE: compare with the Caddyfile the running container uses
+#   docker exec corescope cat /etc/caddy/Caddyfile
+# and keep its site address. The image default is ":80" (HTTPS handled in front of the
+# container). If the server uses a domain block such as "map.carinthiamesh.com {", put
+# the same address here instead of ":80".
+
+:80 {
+	# The app and its API live under /health/; the service itself sees paths without
+	# the prefix (handle_path strips it).
+	redir /health /health/ 308
+	handle_path /health/* {
+		reverse_proxy repeater-health:8080
+	}
+
+	# Everything else: CoreScope, as in the image default.
+	handle {
+		reverse_proxy localhost:3000
+	}
+}

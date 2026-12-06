@@ -1,8 +1,23 @@
-# Lines to add to the corescope service in the server's docker-compose.yml.
-# Everything else in that file stays as it is.
+# Lines to add to the server's docker-compose.yml. Everything else in that file stays
+# as it is. Each add-on can be used alone: leave out its lines.
 services:
   corescope:
     entrypoint: ["/bin/sh", "/custom-start.sh"]
     volumes:
-      - ./custom/schema-badge.js:/app/public/schema-badge.js:ro
       - ./custom/start.sh:/custom-start.sh:ro
+      # naming-scheme marks
+      - ./custom/schema-badge.js:/app/public/schema-badge.js:ro
+      # repeater health: map display and the /health/ route in CoreScope's Caddy
+      - ./custom/repeater-health.js:/app/public/repeater-health.js:ro
+      - ./custom/Caddyfile:/etc/caddy/Caddyfile:ro
+
+  # repeater health service (app, API, SQLite), from github.com/carinthiamesh/carinthiamesh-repeater-check
+  # cloned next to this file: git clone https://github.com/carinthiamesh/carinthiamesh-repeater-check repeater-check
+  repeater-health:
+    build: ./repeater-check
+    restart: unless-stopped
+    environment:
+      COOLDOWN_HOURS: "6"
+    volumes:
+      - ./repeater-health-data:/data   # health.db; include in the backup
+    # no ports: only CoreScope's Caddy reaches it, over the compose network
